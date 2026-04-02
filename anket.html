@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Akademik Özgüven Anketi</title>
+<style>
+body { font-family: Arial; background: #111; color: white; padding: 30px; line-height: 1.6; }
+.container { max-width: 800px; margin: auto; }
+.question { margin-bottom: 20px; }
+select, input { padding: 5px; margin-top: 5px; width: 100%; }
+button { padding: 12px 25px; margin-top: 20px; cursor: pointer; }
+.box { background: #1c1c1c; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="box">
+<h2>Değerli Katılımcı,</h2>
+<p>Bu anket, üniversite öğrencilerinde akademik özgüveni ölçmek amacıyla hazırlanmıştır. Katılım gönüllüdür ve veriler anonimdir.</p>
+</div>
+
+<form id="anketForm">
+<div class="box">
+<h3>Kişisel Bilgiler</h3>
+<p>Cinsiyet:</p>
+<select name="cinsiyet">
+<option>Kadın</option>
+<option>Erkek</option>
+<option>Diğer</option>
+</select>
+<p>Sınıf:</p>
+<select name="sinif">
+<option>Hazırlık</option>
+<option>1. Sınıf</option>
+<option>2. Sınıf</option>
+<option>3. Sınıf</option>
+<option>4. Sınıf</option>
+</select>
+<p>Bölüm:</p>
+<input type="text" name="bolum">
+</div>
+
+<div class="box">
+<h3>Sorular</h3>
+<div id="questions"></div>
+</div>
+
+<button type="submit">Gönder</button>
+</form>
+
+<p id="msg"></p>
+</div>
+
+<!-- Firebase v8 -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<script>
+const questions = [
+"Sınavlarımda başarılı olacağıma inanırım.",
+"Sunum ve ödevlerde yeterliyim.",
+"Sınavda bildiklerimi etkili kullanırım.",
+"Zor konuları tek başıma anlayabilirim.",
+"Akademik hedeflerime ulaşabilirim.",
+"Ders çalışma zamanımı planlayabilirim.",
+"Çalışma yöntemlerimi kontrol ederim.",
+"Sınav stresimi yönetebilirim.",
+"Görevlerimi öncelik sırasına koyarım.",
+"Hocaya soru sorabilirim.",
+"Tartışmalarda fikrimi savunurum.",
+"Bilgimi arkadaşlarıma aktarırım.",
+"Grup çalışmalarında kendimi ifade ederim.",
+"Eğitimin bana katkı sağlayacağına inanırım.",
+"Üniversitem iş bulmada avantaj sağlar.",
+"Öğrendiklerimi iş hayatında kullanabilirim."
+];
+
+const container = document.getElementById("questions");
+questions.forEach((q,index)=>{
+  const div=document.createElement("div");
+  div.className="question";
+  div.innerHTML=`<p>${index+1}. ${q}</p>
+  <select name="q${index+1}">
+    <option value="1">1 - Kesinlikle Katılmıyorum</option>
+    <option value="2">2 - Katılmıyorum</option>
+    <option value="3">3 - Kararsızım</option>
+    <option value="4">4 - Katılıyorum</option>
+    <option value="5">5 - Kesinlikle Katılıyorum</option>
+  </select>`;
+  container.appendChild(div);
+});
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB_wAOXPs3bNyP4ajaYSwQ-VcprAlXSy8o",
+  authDomain: "anket-8b2e5.firebaseapp.com",
+  projectId: "anket-8b2e5",
+  storageBucket: "anket-8b2e5.firebasestorage.app",
+  messagingSenderId: "725869247862",
+  appId: "1:725869247862:web:fe26d02aa063f696764e57",
+  measurementId: "G-2WFG82M5XP"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+document.getElementById("anketForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const formData=new FormData(this);
+  let data={};
+  formData.forEach((v,k)=>{data[k]=v;});
+  try{
+    await db.collection("anket").add(data);
+    document.getElementById("msg").innerText="Cevap kaydedildi ✅";
+  }catch(err){
+    document.getElementById("msg").innerText="Hata: "+err;
+  }
+});
+</script>
+
+</body>
+</html>
